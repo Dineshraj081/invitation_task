@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invitation Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Invitation Dashboard</p>
+        <h1>Track who is invited and who is still pending.</h1>
+        <p class="hero-copy">Use the toggle on each person. Invited people get a green tick, everyone else stays in the pending list. You can also add new people, remove entries, and reset all invite marks.</p>
+      </div>
+      <section class="summary-card" aria-label="Invitation summary">
+        <div class="summary-row">
+          <span>Total People</span>
+          <strong id="totalCount">0</strong>
+        </div>
+        <div class="summary-row invited">
+          <span>Invited</span>
+          <strong id="invitedCount">0</strong>
+        </div>
+        <div class="summary-row pending">
+          <span>Pending</span>
+          <strong id="pendingCount">0</strong>
+        </div>
+      </section>
+    </header>
+
+    <main class="layout">
+      <section class="directory-panel">
+        <div class="panel-header">
+          <h2>Guest Groups</h2>
+          <div class="toolbar-stack">
+            <label class="search-field" for="searchInput">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Find a person or group">
+            </label>
+            <button id="resetInvitesButton" class="secondary-action" type="button">Reset invited marks</button>
+          </div>
+        </div>
+        <section class="editor-card" aria-label="Add or edit people">
+          <div class="editor-head">
+            <div>
+              <h3>Add a person</h3>
+              <p>Choose an existing group or create a new one directly from this form.</p>
+            </div>
+          </div>
+          <form id="personForm" class="person-form">
+            <label>
+              <span>Person name</span>
+              <input id="personNameInput" name="personName" type="text" placeholder="Enter a name" required>
+            </label>
+            <label>
+              <span>Group</span>
+              <select id="groupSelect" name="groupSelect"></select>
+            </label>
+            <label id="newGroupField" class="hidden-field hidden">
+              <span>New group name</span>
+              <input id="newGroupInput" name="newGroupName" type="text" placeholder="Create a new group">
+            </label>
+            <label>
+              <span>Tag</span>
+              <input id="personTagInput" name="personTag" type="text" maxlength="12" placeholder="C, P, S" value="P" required>
+            </label>
+            <button class="primary-action" type="submit">Add person</button>
+          </form>
+          <p id="formMessage" class="form-message" aria-live="polite"></p>
+        </section>
+        <div id="groupsContainer" class="groups-grid"></div>
+      </section>
+
+      <aside class="pending-panel">
+        <div class="panel-header sticky">
+          <h2>Pending List</h2>
+          <p id="pendingSummary">0 people pending</p>
+        </div>
+        <div id="pendingContainer" class="pending-groups"></div>
+      </aside>
+    </main>
+  </div>
+
+  <template id="personCardTemplate">
+    <article class="person-card">
+      <div class="person-details">
+        <div class="person-heading">
+          <h3 class="person-name"></h3>
+          <span class="person-tag"></span>
+        </div>
+        <p class="status-text"></p>
+      </div>
+      <div class="person-actions">
+        <button type="button" class="toggle-button"></button>
+        <button type="button" class="remove-button">Remove</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
