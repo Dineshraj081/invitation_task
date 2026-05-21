@@ -416,20 +416,23 @@
     .toggle-button {
       border: 0;
       border-radius: 999px;
-      padding: 0.9rem 1rem;
-      min-width: 132px;
+      padding: 0.65rem 0.9rem;
+      min-width: 104px;
       background: var(--pending-soft);
       color: #7a5406;
       font: inherit;
-      font-weight: 800;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
     }
 
     .person-actions {
-      display: grid;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-end;
       gap: 0.55rem;
-      min-width: 132px;
     }
 
     .toggle-button:hover,
@@ -439,6 +442,10 @@
     }
 
     .remove-button {
+      padding: 0.65rem 0.9rem;
+      min-width: 104px;
+      font-size: 0.88rem;
+      font-weight: 700;
       background: rgba(184, 92, 56, 0.12);
       color: var(--accent);
     }
@@ -545,14 +552,20 @@
         align-items: start;
       }
 
-      .toggle-button {
-        width: 100%;
+      .person-actions {
+        justify-content: flex-start;
       }
 
       .toolbar-stack,
       .person-form,
       .person-actions {
         justify-items: stretch;
+      }
+
+      .toggle-button,
+      .remove-button {
+        width: auto;
+        min-width: 96px;
       }
     }
   </style>
