@@ -152,6 +152,48 @@ function cloneDefaultGroups() {
   return JSON.parse(JSON.stringify(defaultGroups));
 }
 
+function normalizeTag(tag) {
+  const normalizedTag = String(tag || "P").trim().toUpperCase();
+
+  if (normalizedTag === "PHONE") {
+    return "P";
+  }
+
+  if (normalizedTag === "CALL" || normalizedTag === "CARD") {
+    return "C";
+  }
+
+  return normalizedTag;
+}
+
+function getTagLabel(tag) {
+  const normalizedTag = normalizeTag(tag);
+
+  if (normalizedTag === "P") {
+    return "📱 Phone";
+  }
+
+  if (normalizedTag === "C") {
+    return "💌 Card";
+  }
+
+  return normalizedTag;
+}
+
+function getTagSearchText(tag) {
+  const normalizedTag = normalizeTag(tag);
+
+  if (normalizedTag === "P") {
+    return "p phone";
+  }
+
+  if (normalizedTag === "C") {
+    return "c card";
+  }
+
+  return normalizedTag.toLowerCase();
+}
+
 function sanitizeGroups(groupsToSanitize) {
   return groupsToSanitize
     .map((group) => ({
@@ -160,7 +202,7 @@ function sanitizeGroups(groupsToSanitize) {
         ? group.people
           .map((person) => ({
             name: String(person.name || "").trim(),
-            tag: String(person.tag || "P").trim().toUpperCase()
+            tag: normalizeTag(person.tag)
           }))
           .filter((person) => person.name)
         : []
@@ -216,7 +258,15 @@ function setInvited(groupName, personName, value) {
   }
 
   saveInviteState();
-  render();
+}
+
+function applyInvitedStateToPersonCard(personCard, invited) {
+  const statusText = personCard.querySelector(".status-text");
+  const toggleButton = personCard.querySelector(".toggle-button");
+
+  statusText.textContent = invited ? "Invited" : "Pending invitation";
+  toggleButton.innerHTML = invited ? "&#10003; Invited" : "Mark invited";
+  personCard.classList.toggle("is-invited", invited);
 }
 
 function clearInviteStateForMissingPeople() {
@@ -236,7 +286,7 @@ function clearInviteStateForMissingPeople() {
 function addPerson(personName, groupName, personTag) {
   const normalizedPersonName = personName.trim();
   const normalizedGroupName = groupName.trim();
-  const normalizedTag = personTag.trim().toUpperCase() || "P";
+  const normalizedTag = normalizeTag(personTag);
 
   if (!normalizedPersonName || !normalizedGroupName) {
     return { ok: false, message: "Name and group are required." };
@@ -307,7 +357,7 @@ function matchesFilter(group, person) {
     return true;
   }
 
-  return `${group.name} ${person.name} ${person.tag}`.toLowerCase().includes(query);
+  return `${group.name} ${person.name} ${getTagSearchText(person.tag)}`.toLowerCase().includes(query);
 }
 
 function getFilteredGroups() {
@@ -381,23 +431,23 @@ function renderGroups(filteredGroups) {
       const personCard = personCardTemplate.content.firstElementChild.cloneNode(true);
       const personName = personCard.querySelector(".person-name");
       const personTag = personCard.querySelector(".person-tag");
-      const statusText = personCard.querySelector(".status-text");
       const toggleButton = personCard.querySelector(".toggle-button");
       const removeButton = personCard.querySelector(".remove-button");
       const invited = isInvited(group.name, person.name);
 
       personName.textContent = person.name;
-      personTag.textContent = person.tag;
-      statusText.textContent = invited ? "Invited" : "Pending invitation";
-      toggleButton.innerHTML = invited ? "&#10003; Invited" : "Mark invited";
+      personTag.textContent = getTagLabel(person.tag);
       removeButton.textContent = "Remove";
 
-      if (invited) {
-        personCard.classList.add("is-invited");
-      }
+      applyInvitedStateToPersonCard(personCard, invited);
 
       toggleButton.addEventListener("click", () => {
-        setInvited(group.name, person.name, !invited);
+        const nextInvited = !isInvited(group.name, person.name);
+
+        setInvited(group.name, person.name, nextInvited);
+        applyInvitedStateToPersonCard(personCard, nextInvited);
+        updateSummary();
+        renderPending(getFilteredGroups());
       });
 
       removeButton.addEventListener("click", () => {
@@ -457,7 +507,7 @@ function renderPending(filteredGroups) {
       const tag = document.createElement("small");
 
       name.textContent = person.name;
-      tag.textContent = person.tag;
+      tag.textContent = getTagLabel(person.tag);
 
       item.append(name, tag);
       list.append(item);

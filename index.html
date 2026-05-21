@@ -7,7 +7,555 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --bg-accent: #eadbc6;
+      --surface: rgba(255, 252, 247, 0.92);
+      --surface-strong: #fffaf2;
+      --text: #1d2a32;
+      --muted: #5c6a71;
+      --border: rgba(29, 42, 50, 0.1);
+      --shadow: 0 18px 50px rgba(67, 42, 12, 0.12);
+      --accent: #b85c38;
+      --accent-soft: rgba(184, 92, 56, 0.12);
+      --success: #1f8f5f;
+      --success-soft: rgba(31, 143, 95, 0.12);
+      --pending: #c88b16;
+      --pending-soft: rgba(200, 139, 22, 0.16);
+      --radius-large: 28px;
+      --radius-medium: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(184, 92, 56, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(31, 143, 95, 0.12), transparent 24%),
+        linear-gradient(180deg, #f9f3eb 0%, var(--bg) 48%, #efe3d1 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      border-radius: 999px;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    body::before {
+      top: 5rem;
+      left: -6rem;
+      width: 18rem;
+      height: 18rem;
+      background: rgba(184, 92, 56, 0.09);
+    }
+
+    body::after {
+      right: -5rem;
+      bottom: 4rem;
+      width: 16rem;
+      height: 16rem;
+      background: rgba(31, 143, 95, 0.08);
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      width: min(1320px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.8fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      max-width: 12ch;
+      font-size: clamp(2.6rem, 4vw, 4.6rem);
+      line-height: 0.95;
+    }
+
+    .hero-copy {
+      max-width: 62ch;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .summary-card,
+    .directory-panel,
+    .pending-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .summary-card {
+      display: grid;
+      gap: 0.9rem;
+      padding: 1.25rem;
+      border-radius: var(--radius-large);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-medium);
+      background: var(--surface-strong);
+    }
+
+    .summary-row span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-row strong {
+      font-size: 1.6rem;
+    }
+
+    .summary-row.invited {
+      background: var(--success-soft);
+    }
+
+    .summary-row.pending {
+      background: var(--pending-soft);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.8fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .directory-panel,
+    .pending-panel {
+      border-radius: 32px;
+      padding: 1.25rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sticky {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding-bottom: 0.75rem;
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.98) 0%, rgba(255, 252, 247, 0.85) 100%);
+    }
+
+    .panel-header p {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+    }
+
+    .toolbar-stack {
+      display: grid;
+      gap: 0.75rem;
+      justify-items: end;
+    }
+
+    .search-field {
+      min-width: min(100%, 280px);
+    }
+
+    .search-field span {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .search-field input {
+      width: 100%;
+      border: 1px solid rgba(29, 42, 50, 0.14);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.85rem 1rem;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .search-field input:focus {
+      outline: 2px solid rgba(184, 92, 56, 0.22);
+      border-color: var(--accent);
+    }
+
+    .editor-card {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .editor-head {
+      margin-bottom: 0.9rem;
+    }
+
+    .editor-head p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .person-form {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    .person-form label {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .person-form span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .person-form input,
+    .person-form select {
+      width: 100%;
+      min-height: 3rem;
+      border: 1px solid rgba(29, 42, 50, 0.14);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.85rem 1rem;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .person-form input:focus,
+    .person-form select:focus {
+      outline: 2px solid rgba(184, 92, 56, 0.22);
+      border-color: var(--accent);
+    }
+
+    .hidden-field {
+      display: none;
+    }
+
+    .form-message {
+      min-height: 1.2rem;
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .primary-action,
+    .secondary-action,
+    .remove-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.9rem 1rem;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .primary-action,
+    .secondary-action {
+      min-height: 3rem;
+    }
+
+    .primary-action {
+      background: var(--accent);
+      color: #fff9f2;
+    }
+
+    .secondary-action {
+      background: rgba(29, 42, 50, 0.08);
+      color: var(--text);
+    }
+
+    .primary-action:hover,
+    .primary-action:focus-visible,
+    .secondary-action:hover,
+    .secondary-action:focus-visible,
+    .remove-button:hover,
+    .remove-button:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(29, 42, 50, 0.12);
+    }
+
+    .groups-grid,
+    .pending-groups {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .group-card,
+    .pending-group {
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 1rem;
+    }
+
+    .group-card {
+      animation: rise-in 320ms ease both;
+    }
+
+    .group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .group-head span,
+    .pending-group-title span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .people-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .person-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.95rem 1rem;
+      border-radius: 18px;
+      background: rgba(250, 245, 238, 0.92);
+      border: 1px solid rgba(29, 42, 50, 0.08);
+    }
+
+    .person-details {
+      min-width: 0;
+    }
+
+    .person-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .person-name {
+      font-size: 1.05rem;
+    }
+
+    .person-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      min-height: 2rem;
+      padding: 0 0.65rem;
+      border-radius: 999px;
+      background: rgba(29, 42, 50, 0.08);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status-text {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toggle-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.9rem 1rem;
+      min-width: 132px;
+      background: var(--pending-soft);
+      color: #7a5406;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .person-actions {
+      display: grid;
+      gap: 0.55rem;
+      min-width: 132px;
+    }
+
+    .toggle-button:hover,
+    .toggle-button:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(29, 42, 50, 0.12);
+    }
+
+    .remove-button {
+      background: rgba(184, 92, 56, 0.12);
+      color: var(--accent);
+    }
+
+    .person-card.is-invited {
+      background: rgba(236, 248, 241, 0.96);
+      border-color: rgba(31, 143, 95, 0.18);
+    }
+
+    .person-card.is-invited .toggle-button {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pending-group-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .pending-list {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pending-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(250, 245, 238, 0.92);
+    }
+
+    .pending-list small {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 1rem;
+      border-radius: 16px;
+      background: rgba(31, 143, 95, 0.08);
+      color: var(--success);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .hero,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .person-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        width: min(100% - 1rem, 1320px);
+        padding-top: 1rem;
+      }
+
+      .directory-panel,
+      .pending-panel,
+      .summary-card {
+        border-radius: 22px;
+      }
+
+      .panel-header,
+      .person-card,
+      .group-head,
+      .pending-group-title,
+      .pending-list li {
+        grid-template-columns: 1fr;
+        display: grid;
+        align-items: start;
+      }
+
+      .toggle-button {
+        width: 100%;
+      }
+
+      .toolbar-stack,
+      .person-form,
+      .person-actions {
+        justify-items: stretch;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="page-shell">
@@ -67,7 +615,7 @@
             </label>
             <label>
               <span>Tag</span>
-              <input id="personTagInput" name="personTag" type="text" maxlength="12" placeholder="C, P, S" value="P" required>
+              <input id="personTagInput" name="personTag" type="text" maxlength="12" placeholder="P / Phone, C / Card" value="P" required>
             </label>
             <button class="primary-action" type="submit">Add person</button>
           </form>
@@ -102,6 +650,590 @@
     </article>
   </template>
 
-  <script src="script.js"></script>
+  <script>
+    const defaultGroups = [
+      {
+        name: "Irulappapuram Brother",
+        people: [
+          { name: "Siva mugesh", tag: "C" }
+        ]
+      },
+      {
+        name: "Punnainager Friends",
+        people: [
+          { name: "Yash", tag: "C" },
+          { name: "Abinesh", tag: "S" },
+          { name: "Bala", tag: "C" },
+          { name: "Jerry", tag: "C" },
+          { name: "Alstin", tag: "C" },
+          { name: "Austin", tag: "P" },
+          { name: "Alan frank", tag: "P" },
+          { name: "Mourish", tag: "P" },
+          { name: "Nithin", tag: "P" },
+          { name: "Prashan", tag: "P" },
+          { name: "Dhinu akka", tag: "C" }
+        ]
+      },
+      {
+        name: "Known Brothers",
+        people: [
+          { name: "Bigin", tag: "C" },
+          { name: "Vinoth", tag: "C" }
+        ]
+      },
+      {
+        name: "Vision Group Friends",
+        people: [
+          { name: "Surjith", tag: "P" },
+          { name: "Sunil", tag: "P" },
+          { name: "Anto", tag: "C" },
+          { name: "Flora", tag: "P" },
+          { name: "Varshini", tag: "P" },
+          { name: "Panisha", tag: "P" },
+          { name: "Irfana", tag: "P" },
+          { name: "Giltas", tag: "P" },
+          { name: "Sowparnika", tag: "P" },
+          { name: "Roshan", tag: "P" },
+          { name: "Karthikeyan", tag: "P" },
+          { name: "Muthu lakshmi", tag: "P" },
+          { name: "Pramoth", tag: "P" },
+          { name: "Rashmi", tag: "P" },
+          { name: "Sofia", tag: "P" },
+          { name: "Vimil bro", tag: "P" },
+          { name: "Rajeshwari", tag: "P" }
+        ]
+      },
+      {
+        name: "School Friends",
+        people: [
+          { name: "Gokul", tag: "P" },
+          { name: "Thanabal", tag: "P" },
+          { name: "Thanga vimal", tag: "P" },
+          { name: "Ajin", tag: "P" },
+          { name: "Pravin", tag: "P" },
+          { name: "Praveen", tag: "P" },
+          { name: "Shalini", tag: "P" },
+          { name: "Ajith vkv", tag: "P" },
+          { name: "Anish", tag: "P" }
+        ]
+      },
+      {
+        name: "College Friends",
+        people: [
+          { name: "Prabu", tag: "C" },
+          { name: "Vinil", tag: "C" },
+          { name: "Caleb", tag: "P" },
+          { name: "Selin", tag: "C" },
+          { name: "Shalomi", tag: "P" },
+          { name: "Sajila", tag: "P" },
+          { name: "Sunniya", tag: "P" },
+          { name: "Gowsick", tag: "P" },
+          { name: "Blessing", tag: "P" },
+          { name: "Akshy", tag: "P" },
+          { name: "Hiran", tag: "P" },
+          { name: "Jotham", tag: "P" },
+          { name: "Karthick ECE", tag: "P" },
+          { name: "Kumaresan", tag: "P" }
+        ]
+      },
+      {
+        name: "Mindtek Office",
+        people: [
+          { name: "Ijas", tag: "P" },
+          { name: "Priya", tag: "P" },
+          { name: "Karthik", tag: "P" },
+          { name: "Sura", tag: "P" },
+          { name: "Jenshika", tag: "P" },
+          { name: "Ashika", tag: "P" }
+        ]
+      },
+      {
+        name: "Python Course Friends",
+        people: [
+          { name: "Ashanth", tag: "P" },
+          { name: "Pratheesh", tag: "P" },
+          { name: "Malar", tag: "P" },
+          { name: "Pavithra", tag: "P" },
+          { name: "Bruno", tag: "P" }
+        ]
+      },
+      {
+        name: "College Mam/Sir",
+        people: [
+          { name: "Jennifer", tag: "C" },
+          { name: "Jesintha", tag: "C" },
+          { name: "Manju mam", tag: "C" },
+          { name: "Priyanka", tag: "C" },
+          { name: "Jeya kumar", tag: "C" },
+          { name: "Rani mam", tag: "C" }
+        ]
+      },
+      {
+        name: "Library",
+        people: [
+          { name: "Jegath", tag: "P" },
+          { name: "Bosh", tag: "P" }
+        ]
+      }
+    ];
+
+    const inviteStateStorageKey = "invitation-tracker-state";
+    const groupsStorageKey = "invitation-tracker-groups";
+
+    const groupsContainer = document.getElementById("groupsContainer");
+    const pendingContainer = document.getElementById("pendingContainer");
+    const searchInput = document.getElementById("searchInput");
+    const totalCount = document.getElementById("totalCount");
+    const invitedCount = document.getElementById("invitedCount");
+    const pendingCount = document.getElementById("pendingCount");
+    const pendingSummary = document.getElementById("pendingSummary");
+    const personCardTemplate = document.getElementById("personCardTemplate");
+    const personForm = document.getElementById("personForm");
+    const personNameInput = document.getElementById("personNameInput");
+    const groupSelect = document.getElementById("groupSelect");
+    const newGroupField = document.getElementById("newGroupField");
+    const newGroupInput = document.getElementById("newGroupInput");
+    const personTagInput = document.getElementById("personTagInput");
+    const formMessage = document.getElementById("formMessage");
+    const resetInvitesButton = document.getElementById("resetInvitesButton");
+
+    let filterText = "";
+    let groups = loadGroups();
+    const inviteState = loadInviteState();
+
+    function cloneDefaultGroups() {
+      return JSON.parse(JSON.stringify(defaultGroups));
+    }
+
+    function normalizeTag(tag) {
+      const normalizedTag = String(tag || "P").trim().toUpperCase();
+
+      if (normalizedTag === "PHONE") {
+        return "P";
+      }
+
+      if (normalizedTag === "CALL" || normalizedTag === "CARD") {
+        return "C";
+      }
+
+      return normalizedTag;
+    }
+
+    function getTagLabel(tag) {
+      const normalizedTag = normalizeTag(tag);
+
+      if (normalizedTag === "P") {
+        return "📱 Phone";
+      }
+
+      if (normalizedTag === "C") {
+        return "💌 Card";
+      }
+
+      return normalizedTag;
+    }
+
+    function getTagSearchText(tag) {
+      const normalizedTag = normalizeTag(tag);
+
+      if (normalizedTag === "P") {
+        return "p phone";
+      }
+
+      if (normalizedTag === "C") {
+        return "c card";
+      }
+
+      return normalizedTag.toLowerCase();
+    }
+
+    function sanitizeGroups(groupsToSanitize) {
+      return groupsToSanitize
+        .map((group) => ({
+          name: String(group.name || "").trim(),
+          people: Array.isArray(group.people)
+            ? group.people
+              .map((person) => ({
+                name: String(person.name || "").trim(),
+                tag: normalizeTag(person.tag)
+              }))
+              .filter((person) => person.name)
+            : []
+        }))
+        .filter((group) => group.name && group.people.length);
+    }
+
+    function loadGroups() {
+      try {
+        const storedGroups = JSON.parse(localStorage.getItem(groupsStorageKey) || "null");
+
+        if (!storedGroups) {
+          return cloneDefaultGroups();
+        }
+
+        return sanitizeGroups(storedGroups);
+      } catch {
+        return cloneDefaultGroups();
+      }
+    }
+
+    function saveGroups() {
+      localStorage.setItem(groupsStorageKey, JSON.stringify(groups));
+    }
+
+    function loadInviteState() {
+      try {
+        return JSON.parse(localStorage.getItem(inviteStateStorageKey) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveInviteState() {
+      localStorage.setItem(inviteStateStorageKey, JSON.stringify(inviteState));
+    }
+
+    function getPersonKey(groupName, personName) {
+      return `${groupName}::${personName}`;
+    }
+
+    function isInvited(groupName, personName) {
+      return Boolean(inviteState[getPersonKey(groupName, personName)]);
+    }
+
+    function setInvited(groupName, personName, value) {
+      const personKey = getPersonKey(groupName, personName);
+
+      if (value) {
+        inviteState[personKey] = true;
+      } else {
+        delete inviteState[personKey];
+      }
+
+      saveInviteState();
+    }
+
+    function applyInvitedStateToPersonCard(personCard, invited) {
+      const statusText = personCard.querySelector(".status-text");
+      const toggleButton = personCard.querySelector(".toggle-button");
+
+      statusText.textContent = invited ? "Invited" : "Pending invitation";
+      toggleButton.innerHTML = invited ? "&#10003; Invited" : "Mark invited";
+      personCard.classList.toggle("is-invited", invited);
+    }
+
+    function clearInviteStateForMissingPeople() {
+      const validKeys = new Set(
+        groups.flatMap((group) => group.people.map((person) => getPersonKey(group.name, person.name)))
+      );
+
+      Object.keys(inviteState).forEach((key) => {
+        if (!validKeys.has(key)) {
+          delete inviteState[key];
+        }
+      });
+
+      saveInviteState();
+    }
+
+    function addPerson(personName, groupName, personTag) {
+      const normalizedPersonName = personName.trim();
+      const normalizedGroupName = groupName.trim();
+      const normalizedTag = normalizeTag(personTag);
+
+      if (!normalizedPersonName || !normalizedGroupName) {
+        return { ok: false, message: "Name and group are required." };
+      }
+
+      const targetGroup = groups.find((group) => group.name.toLowerCase() === normalizedGroupName.toLowerCase());
+      const personExists = targetGroup?.people.some((person) => person.name.toLowerCase() === normalizedPersonName.toLowerCase());
+
+      if (personExists) {
+        return { ok: false, message: "That person already exists in this group." };
+      }
+
+      if (targetGroup) {
+        targetGroup.people.push({ name: normalizedPersonName, tag: normalizedTag });
+      } else {
+        groups.push({
+          name: normalizedGroupName,
+          people: [{ name: normalizedPersonName, tag: normalizedTag }]
+        });
+      }
+
+      groups = groups.sort((left, right) => left.name.localeCompare(right.name));
+      groups.forEach((group) => {
+        group.people.sort((left, right) => left.name.localeCompare(right.name));
+      });
+
+      saveGroups();
+      syncGroupOptions();
+      render();
+
+      return { ok: true, message: `${normalizedPersonName} added to ${normalizedGroupName}.` };
+    }
+
+    function removePerson(groupName, personName) {
+      groups = groups
+        .map((group) => {
+          if (group.name !== groupName) {
+            return group;
+          }
+
+          return {
+            ...group,
+            people: group.people.filter((person) => person.name !== personName)
+          };
+        })
+        .filter((group) => group.people.length > 0);
+
+      delete inviteState[getPersonKey(groupName, personName)];
+      saveGroups();
+      saveInviteState();
+      syncGroupOptions();
+      render();
+    }
+
+    function resetInvites() {
+      Object.keys(inviteState).forEach((key) => {
+        delete inviteState[key];
+      });
+
+      saveInviteState();
+      render();
+    }
+
+    function matchesFilter(group, person) {
+      const query = filterText.trim().toLowerCase();
+
+      if (!query) {
+        return true;
+      }
+
+      return `${group.name} ${person.name} ${getTagSearchText(person.tag)}`.toLowerCase().includes(query);
+    }
+
+    function getFilteredGroups() {
+      return groups
+        .map((group) => ({
+          ...group,
+          people: group.people.filter((person) => matchesFilter(group, person))
+        }))
+        .filter((group) => group.people.length > 0);
+    }
+
+    function syncGroupOptions() {
+      const selectedValue = groupSelect.value;
+
+      groupSelect.replaceChildren();
+
+      groups.forEach((group) => {
+        const option = document.createElement("option");
+        option.value = group.name;
+        option.textContent = group.name;
+        groupSelect.append(option);
+      });
+
+      const customOption = document.createElement("option");
+      customOption.value = "__new__";
+      customOption.textContent = "Create new group";
+      groupSelect.append(customOption);
+
+      if ([...groupSelect.options].some((option) => option.value === selectedValue)) {
+        groupSelect.value = selectedValue;
+      } else {
+        groupSelect.value = groups[0]?.name || "__new__";
+      }
+
+      toggleNewGroupField();
+    }
+
+    function toggleNewGroupField() {
+      const showNewGroupField = groupSelect.value === "__new__";
+      newGroupField.classList.toggle("hidden", !showNewGroupField);
+      newGroupInput.required = showNewGroupField;
+
+      if (!showNewGroupField) {
+        newGroupInput.value = "";
+      }
+    }
+
+    function renderGroups(filteredGroups) {
+      groupsContainer.replaceChildren();
+
+      filteredGroups.forEach((group, groupIndex) => {
+        const groupCard = document.createElement("section");
+        groupCard.className = "group-card";
+        groupCard.style.animationDelay = `${groupIndex * 35}ms`;
+
+        const groupHead = document.createElement("div");
+        groupHead.className = "group-head";
+
+        const title = document.createElement("h2");
+        title.textContent = group.name;
+
+        const count = document.createElement("span");
+        count.textContent = `${group.people.length} people`;
+
+        groupHead.append(title, count);
+
+        const peopleList = document.createElement("div");
+        peopleList.className = "people-list";
+
+        group.people.forEach((person) => {
+          const personCard = personCardTemplate.content.firstElementChild.cloneNode(true);
+          const personName = personCard.querySelector(".person-name");
+          const personTag = personCard.querySelector(".person-tag");
+          const toggleButton = personCard.querySelector(".toggle-button");
+          const removeButton = personCard.querySelector(".remove-button");
+          const invited = isInvited(group.name, person.name);
+
+          personName.textContent = person.name;
+          personTag.textContent = getTagLabel(person.tag);
+          removeButton.textContent = "Remove";
+
+          applyInvitedStateToPersonCard(personCard, invited);
+
+          toggleButton.addEventListener("click", () => {
+            const nextInvited = !isInvited(group.name, person.name);
+
+            setInvited(group.name, person.name, nextInvited);
+            applyInvitedStateToPersonCard(personCard, nextInvited);
+            updateSummary();
+            renderPending(getFilteredGroups());
+          });
+
+          removeButton.addEventListener("click", () => {
+            const shouldRemove = window.confirm(`Remove ${person.name} from ${group.name}?`);
+
+            if (shouldRemove) {
+              removePerson(group.name, person.name);
+            }
+          });
+
+          peopleList.append(personCard);
+        });
+
+        groupCard.append(groupHead, peopleList);
+        groupsContainer.append(groupCard);
+      });
+
+      if (!filteredGroups.length) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "empty-state";
+        emptyState.textContent = "No matches found for this search.";
+        groupsContainer.append(emptyState);
+      }
+    }
+
+    function renderPending(filteredGroups) {
+      pendingContainer.replaceChildren();
+
+      const pendingGroups = filteredGroups
+        .map((group) => ({
+          name: group.name,
+          people: group.people.filter((person) => !isInvited(group.name, person.name))
+        }))
+        .filter((group) => group.people.length > 0);
+
+      pendingGroups.forEach((group) => {
+        const pendingGroup = document.createElement("section");
+        pendingGroup.className = "pending-group";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "pending-group-title";
+
+        const title = document.createElement("h3");
+        title.textContent = group.name;
+
+        const count = document.createElement("span");
+        count.textContent = `${group.people.length} pending`;
+
+        titleRow.append(title, count);
+
+        const list = document.createElement("ul");
+        list.className = "pending-list";
+
+        group.people.forEach((person) => {
+          const item = document.createElement("li");
+          const name = document.createElement("span");
+          const tag = document.createElement("small");
+
+          name.textContent = person.name;
+          tag.textContent = getTagLabel(person.tag);
+
+          item.append(name, tag);
+          list.append(item);
+        });
+
+        pendingGroup.append(titleRow, list);
+        pendingContainer.append(pendingGroup);
+      });
+
+      if (!pendingGroups.length) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "empty-state";
+        emptyState.textContent = filterText ? "No pending people in this search." : "Everyone has been invited.";
+        pendingContainer.append(emptyState);
+      }
+    }
+
+    function updateSummary() {
+      const allPeople = groups.flatMap((group) => group.people.map((person) => ({ groupName: group.name, ...person })));
+      const invitedPeople = allPeople.filter((person) => isInvited(person.groupName, person.name));
+      const pendingPeople = allPeople.length - invitedPeople.length;
+
+      totalCount.textContent = String(allPeople.length);
+      invitedCount.textContent = String(invitedPeople.length);
+      pendingCount.textContent = String(pendingPeople);
+      pendingSummary.textContent = `${pendingPeople} people pending overall`;
+    }
+
+    function render() {
+      const filteredGroups = getFilteredGroups();
+      updateSummary();
+      renderGroups(filteredGroups);
+      renderPending(filteredGroups);
+    }
+
+    personForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const selectedGroup = groupSelect.value === "__new__" ? newGroupInput.value : groupSelect.value;
+      const result = addPerson(personNameInput.value, selectedGroup, personTagInput.value);
+
+      formMessage.textContent = result.message;
+
+      if (result.ok) {
+        personForm.reset();
+        personTagInput.value = "P";
+        syncGroupOptions();
+        personNameInput.focus();
+      }
+    });
+
+    groupSelect.addEventListener("change", toggleNewGroupField);
+
+    resetInvitesButton.addEventListener("click", () => {
+      if (!Object.keys(inviteState).length) {
+        formMessage.textContent = "There are no invited marks to reset.";
+        return;
+      }
+
+      if (window.confirm("Clear all invited marks and keep the people list?")) {
+        resetInvites();
+        formMessage.textContent = "All invited marks were cleared.";
+      }
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      filterText = event.target.value;
+      render();
+    });
+
+    clearInviteStateForMissingPeople();
+    syncGroupOptions();
+    render();
+  </script>
 </body>
 </html>
